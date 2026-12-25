@@ -6,7 +6,7 @@ import * as schema from "../db/schema.js";
 import dotenv from "dotenv";
 dotenv.config();
 export const USER_ROLES = ["admin", "groomer", "customer"] as const;
-export type userRoe = (typeof USER_ROLES)[number];
+export type UserRole = (typeof USER_ROLES)[number];
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:5000",
   secret: process.env.BETTER_AUTH_SECRET,

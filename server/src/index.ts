@@ -9,6 +9,7 @@ import { db } from "./db/index.js";
 import { sql } from "drizzle-orm";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
+import { requireAuth, requireRole } from "./middleware/auth.js";
 const app = express();
 const port = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
@@ -50,6 +51,18 @@ app.get("/api/health", async (_req, res) => {
       database: "disconnected",
     });
   }
+});
+
+app.get("/api/me", requireAuth, (req, res) => {
+  res.status(200).json({
+    user: req.user,
+  });
+});
+app.get("/api/admin/ping", requireAuth, requireRole("admin"), (req, res) => {
+  res.status(200).json({
+    message: "Welcome, Admin!",
+    email: req.user?.email,
+  });
 });
 
 app.listen(port, () => {
