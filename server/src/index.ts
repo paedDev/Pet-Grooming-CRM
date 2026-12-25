@@ -1,0 +1,57 @@
+import dotenv from "dotenv";
+dotenv.config();
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+import rateLimit from "express-rate-limit";
+import { db } from "./db/index.js";
+import { sql } from "drizzle-orm";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./lib/auth.js";
+const app = express();
+const port = process.env.PORT || 5000;
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: CLIENT_URL,
+    credentials: true,
+  }),
+);
+app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+app.all("/api/auth/*", toNodeHandler(auth));
+app.use(express.json());
+
+app.get("/api/health", async (_req, res) => {
+  try {
+    await db.execute(sql`SELECT 1`);
+    res.status(200).json({
+      status: "ok",
+      service: "pawcraft-crm-api",
+      database: "connected",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("Health check failed:", error);
+
+    res.status(500).json({
+      status: "error",
+      service: "pawcraft-crm-api",
+      database: "disconnected",
+    });
+  }
+});
+
+app.listen(port, () => {
+  console.log(`PawCraft CRM API running on http://localhost:${port}`);
+});
