@@ -1,5 +1,4 @@
-import dotenv from "dotenv";
-dotenv.config();
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -12,6 +11,9 @@ import { auth } from "./lib/auth.js";
 import { requireAuth, requireRole } from "./middleware/auth.js";
 import servicesRouter from "./routes/services.js";
 import petsRouter from "./routes/pets.js";
+import bookingsRouter from "./routes/bookings.js";
+import teamRouter from "./routes/team.js";
+import aiRouter from "./routes/ai.js";
 const app = express();
 const port = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
@@ -34,8 +36,11 @@ app.use(
 );
 app.all("/api/auth/*", toNodeHandler(auth));
 app.use(express.json());
+app.use("/api/bookings", bookingsRouter);
 app.use("/api/pets", petsRouter);
 app.use("/api/services", servicesRouter);
+app.use("/api/team", teamRouter);
+app.use("/api/ai", aiRouter);
 app.get("/api/health", async (_req, res) => {
   try {
     await db.execute(sql`SELECT 1`);
